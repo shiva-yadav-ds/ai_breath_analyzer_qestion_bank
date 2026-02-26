@@ -1,5 +1,8 @@
 # AI BreathSense — Jury & Evaluation Question Bank (Complete Answers)
 
+> ## ⚠️ IMPORTANT DISCLAIMER (Read First)
+> **Humara system abhi ek early-stage proof-of-concept prototype hai.** Ye proxy data (acetone ke liye alcohol, ammonia ke liye ammonia compounds, sulfur ke liye garlic/onion) pe trained hai — NOT on real patient clinical data. Hum ye dawa NAHI karte ki ye system abhi kisi bimari ko detect ya diagnose kar sakta hai. Ye sirf ek **early screening indication** concept hai jo dikhata hai ki affordable sensors + ML se breath pattern analysis POSSIBLE hai. Real deployment ke liye bohot kaam baaki hai — real patient data, clinical validation, better sensors, regulatory approval. **Ye ek continuous improvement journey hai — abhi Phase 1 (concept validation) complete hua hai.**
+
 > **Legend:**
 > - ✅ = Fully implemented in our project (answer based on actual code/data)
 > - 📝 = **Aapko apne hisaab se likhna chahiye** (personal/subjective answer — fill in yourself)
@@ -15,9 +18,11 @@ Early disease detection (diabetes, kidney, liver disorders) currently depends on
 - Lab infrastructure is absent in villages
 - Cost per test is prohibitively high for daily screening
 
-**Our system solves this** by providing a **portable, non-invasive, low-cost breath-based screening device** that can detect early risk indicators of diabetes, kidney disease, and liver disorders by analyzing **Volatile Organic Compounds (VOCs)** in human breath using gas sensors + AI/ML models.
+**Our system is an early-stage attempt to solve this** by building a **portable, non-invasive, low-cost breath-based early screening prototype** that explores whether VOC (Volatile Organic Compound) patterns in human breath can indicate potential risk of diseases like diabetes, kidney, and liver disorders — using affordable gas sensors + AI/ML models.
 
-**Why this approach:** The human body produces specific VOCs when metabolic processes are disrupted — e.g., elevated acetone in diabetic ketoacidosis, ammonia in kidney dysfunction, and sulfur compounds in liver disease. Our device captures these gas signatures and uses trained ML models to estimate disease risk.
+**Important clarification:** Abhi hamare project me hum real patient data use nahi kar rahe. Humne **proxy VOCs** use kiye hain — acetone-like pattern ke liye alcohol (diabetes proxy), ammonia ke liye ammonia-like compounds (kidney proxy), aur sulfur ke liye garlic/onion (liver proxy). Ye concept ko prove karne ke liye hai ki sensor + ML pipeline kaam karta hai. **Real clinical accuracy ke liye humein bohot zyada data chahiye — actual patients ka, hospitals se, validated blood test results ke saath.** Ye ek continuous improvement journey hai — abhi Phase 1 (proof of concept) hai.
+
+**Why this approach:** Medical research shows that the human body produces specific VOCs when metabolic processes are disrupted — e.g., elevated acetone in diabetic ketoacidosis, ammonia in kidney dysfunction. Our device attempts to capture these gas signature patterns and uses trained ML models to flag potential risk — NOT to diagnose. It's an **early disease screening system** that says "aapko doctor se milna chahiye" not "aapko ye bimari hai."
 
 📝 *Aapko apne hisaab se likhna chahiye: Personal motivation — kyu aapne ye project choose kiya, koi family member ya community story ho to add karo.*
 
@@ -43,7 +48,9 @@ We chose breath analysis because:
 - **Kidney disease → elevated ammonia** (urea cycle disruption)
 - **Liver disease → elevated sulfur compounds** (dimethyl sulfide from hepatic dysfunction)
 
-**Why this is practical:** A person can simply breathe onto the device for 8 seconds, wait for recovery, and get risk scores instantly — no needles, no labs, no waiting.
+**Why this is practical:** A person can simply breathe onto the device for 8 seconds, wait for recovery, and get early risk indication — no needles, no labs, no waiting.
+
+**Honest caveat:** Abhi hamare system me real patient data nahi hai. Humne proxy substances use kiye hain (alcohol for acetone, garlic for sulfur, ammonia compounds for ammonia) to train the models. Ye approach **concept validation** ke liye hai. Real-world deployment ke liye clinical data collection aur validation zaruri hoga — aur hum uss direction me kaam karte rahenge.
 
 ---
 
@@ -68,6 +75,8 @@ We chose breath analysis because:
 **In our code**, we use `mq3_delta` (acetone-sensitive response), `mq135_delta` (ammonia-sensitive response), `gas_delta` (BME688 gas resistance change), and `mq3_mq135_ratio` (cross-sensor ratio) to capture these VOC signatures.
 
 **Why:** We chose these specific VOCs because they are well-documented in medical literature as breath biomarkers and our affordable gas sensors (MQ-3, MQ-135, BME688) can detect them.
+
+**Honest note:** Hamare project me hum actual patient ke breath ka VOC nahi measure kar rahe. Humne **proxy substances** use kiye hain jo **similar VOC patterns** produce karte hain. Ye scientifically backed approach hai (research labs bhi proxy VOCs use karte hain for initial development), lekin real clinical deployment ke liye actual patient data se validation mandatory hai. Abhi ye ek **early exploration and proof-of-concept** stage hai.
 
 ---
 
@@ -120,7 +129,9 @@ We use **3 gas/environmental sensors** + **1 ADC module** + **1 display**:
 3. **Cross-sensor ratios:** The `mq3_mq135_ratio` feature is crucial — diabetes shows HIGH ratio (more acetone), kidney shows LOW ratio (more ammonia)
 4. **Environmental compensation:** BME688's temp/humidity readings allow us to compensate MQ sensor drift due to environmental conditions (implemented in `src/utils/safe_math.py`)
 
-**Why not use medical-grade sensors:** Medical-grade electronic noses (e-noses) cost ₹1,00,000+. Our goal is **accessible screening** at ₹2,000–3,000 per device. MQ sensors sacrifice absolute ppm accuracy but can detect **pattern changes** which is what our ML models learn.
+**Why not use medical-grade sensors:** Medical-grade electronic noses (e-noses) cost ₹1,00,000+. Our goal is **accessible early screening exploration** at ₹2,000–3,000 per device. MQ sensors sacrifice absolute ppm accuracy but can detect **pattern changes** which is what our ML models learn.
+
+**Honest limitation:** MQ sensors are NOT gas-specific — MQ-3 detects ALL alcohols/ketones (not only acetone), and MQ-135 detects many gases including ammonia, CO₂, benzene. So humara system individual gas concentration measure nahi karta, balki **overall gas pattern changes** ko learn karta hai. Ye approach abhi early-stage hai — better sensors (like medical-grade PID sensors or GC-MS) se accuracy bohot zyada hogi, lekin cost bhi bohot zyada hogi. Humara focus hai ki kam cost me ek **initial screening indication** de sake.
 
 ---
 
@@ -139,9 +150,11 @@ Both are **semiconductor-based gas sensors** with an internal heater, but they u
 | **Detection range** | 0.04–4 mg/L alcohol | 10–300 ppm NH₃ |
 
 **How they work together in our system:**
-- When a **diabetic patient** breathes, MQ-3 shows a **larger delta** (more acetone) → `mq3_delta` is high → `mq3_mq135_ratio` goes UP
-- When a **kidney patient** breathes, MQ-135 shows a **larger delta** (more ammonia) → `mq135_delta` is high → `mq3_mq135_ratio` goes DOWN
+- When someone breathes **acetone-like proxy breath (alcohol-based, simulating diabetic pattern)**, MQ-3 shows a **larger delta** (more acetone) → `mq3_delta` is high → `mq3_mq135_ratio` goes UP
+- When someone breathes **ammonia-like proxy breath (simulating kidney pattern)**, MQ-135 shows a **larger delta** (more ammonia) → `mq135_delta` is high → `mq3_mq135_ratio` goes DOWN
 - This **differential response** is captured by the cross-sensor feature `mq3_mq135_ratio` = `mq3_peak / mq135_peak`
+
+**Note:** Ye patterns abhi proxy substances se train kiye gaye hain, actual patients se nahi. Real patients ke saath ye ratios alag ho sakte hain, isliye clinical validation zaruri hai.
 
 **In our code (`feature_config.yaml`):**
 ```yaml
@@ -454,10 +467,11 @@ Each feature category serves a specific purpose:
 
 5. **Cross-sensor features (ratios, correlations):**
    - **Why:** `mq3_mq135_ratio` is the **MOST important feature** in our system:
-     - **Diabetes** → HIGH ratio (MQ-3 responds more to acetone)
-     - **Kidney** → LOW ratio (MQ-135 responds more to ammonia)
-     - **Liver** → LOW ratio (MQ-135 responds more to sulfur compounds)
-   - `mq3_mq135_correlation` tells us if both sensors respond similarly (confounder — smoke triggers both) or differently (disease-specific VOC).
+     - **Diabetes-proxy pattern** → HIGH ratio (MQ-3 responds more to acetone-like substances)
+     - **Kidney-proxy pattern** → LOW ratio (MQ-135 responds more to ammonia-like substances)
+     - **Liver-proxy pattern** → LOW ratio (MQ-135 responds more to sulfur-like substances)
+   - `mq3_mq135_correlation` tells us if both sensors respond similarly (confounder — smoke triggers both) or differently (pattern-specific VOC).
+   - **Note:** These ratios are learned from proxy data. With real patient data, the ratios may differ but the approach (cross-sensor comparison) will remain valid.
 
 **Feature selection then removes noise:**
 After extracting 128 features, `src/training/feature_selection.py` removes:
@@ -555,27 +569,34 @@ bme.setIIRFilterSize(BME680_FILTER_SIZE_3);
 ## Q16. How is your dataset collected or simulated? ✅
 
 **Answer:**
-Our dataset is **REAL sensor data**, NOT simulated. Every CSV file was captured from actual breath samples using our ESP32 hardware device.
+Our dataset is **REAL sensor data**, NOT simulated. Every CSV file was captured from actual breath samples using our ESP32 hardware device. **However, the data is from proxy patterns, NOT from actual disease patients.**
 
 **Dataset structure (from `data_config.yaml`):**
 
-| Pattern | What was done | # Files | Label |
-|---------|--------------|---------|-------|
-| `baseline_healthy` | Calm morning breath, normal resting state | 6 sessions | healthy |
-| `physiological_variation` | Fasting, post-meal, post-exercise, post-brushing, post-mint | 15 sessions | healthy |
-| `diabetes_like_acetone` | Breath after alcohol consumption (acetone proxy) | 3+ sessions | diabetes_proxy |
-| `liver_like_sulfur` | Breath after garlic/onion consumption | 6 sessions | liver_proxy |
-| `kidney_like_ammonia` | Ammonia-like VOC patterns | 3+ sessions | kidney_proxy |
-| `external_confounders` | Breath with smoke/perfume exposure | 6 sessions | confounder |
+| Pattern | What was done | # Files | Label | Proxy Logic |
+|---------|--------------|---------|-------|------------|
+| `baseline_healthy` | Calm morning breath, normal resting state | 6 sessions | healthy | Actual healthy baseline |
+| `physiological_variation` | Fasting, post-meal, post-exercise, post-brushing, post-mint | 15 sessions | healthy | Normal daily variations |
+| `diabetes_like_acetone` | Breath after alcohol consumption | 3+ sessions | diabetes_proxy | Alcohol metabolizes to acetone, simulating diabetic ketoacidosis breath |
+| `liver_like_sulfur` | Breath after garlic/onion consumption | 6 sessions | liver_proxy | Garlic produces allyl methyl sulfide, similar to dimethyl sulfide from liver dysfunction |
+| `kidney_like_ammonia` | Ammonia-like VOC patterns | 3+ sessions | kidney_proxy | Ammonia compounds simulate uremic breath |
+| `external_confounders` | Breath with smoke/perfume exposure | 6 sessions | confounder | External interference patterns |
 
 **Total: 100+ CSV files, 235 breath events, 61 features after selection.**
 
-**Why proxy data instead of real patients:**
-- We do NOT have clinical access to actual diabetes/kidney/liver patients
-- We use **medically documented VOC proxies**:
+**Kyun proxy data use kiya — HONEST EXPLANATION:**
+- Humara abhi clinical access nahi hai actual diabetes/kidney/liver patients tak
+- Hospital se patient data lena IRB (ethical) approval maangta hai jo ek student/early-stage project ke liye time-consuming hai
+- Isliye humne **medically documented VOC proxies** use kiye hain:
   - **Alcohol → acetone proxy for diabetes** (alcohol metabolizes to acetone via acetaldehyde → acetate → acetone pathway, mimicking diabetic ketoacidosis breath)
   - **Garlic/Onion → sulfur proxy for liver** (allyl methyl sulfide in garlic mimics dimethyl sulfide from liver dysfunction)
   - **Ammonia-like compounds → ammonia proxy for kidney** (mimics uremic breath)
+
+**Ye proxy approach research labs me bhi use hoti hai** for initial sensor system development. Lekin hum clearly accept karte hain ki:
+- **Proxy ≠ Real patient data** — Actual disease ka breath profile zyada nuanced hota hai
+- **Real deployment ke liye zaruri hai:** Hospital partnership → patient consent → paired breath + blood test data → model retraining → clinical validation
+- **Abhi ke liye ye ek early screening concept hai**, NOT a finished diagnostic tool
+- **Humara goal:** Din pe din zyada data collect karna, better sensors explore karna, aur system ko gradually improve karte jaana
 
 **Data collection protocol (`docs/meta/data-collection-protocol.md`):**
 - 10-minute warmup mandatory
@@ -625,7 +646,17 @@ Each session has 5 events. We check consistency:
 ### 6. Confounder Detection ✅
 A separate **confounder detection model** (Random Forest) identifies external interference (smoke, perfume). If detected, a warning is raised but disease scoring continues independently.
 
-**Honest limitation:** Without real clinical patient data, our system is a **risk screening tool**, NOT a diagnostic device. The proxy approach demonstrates the concept and sensor capabilities, but clinical validation with actual patients would be needed for medical deployment.
+**Honest limitation — MOST IMPORTANT POINT:**
+
+Hum clearly accept karte hain ki bina real clinical patient data ke, humara system abhi ek **proof-of-concept early screening prototype** hai. Ye abhi us level pe nahi hai ki exact bata de ki kisi ko diabetes ya kidney ki bimari hai. 
+
+Abhi ke liye:
+- Ye **proxy patterns ko distinguish** karna seekha hai (acetone-like vs ammonia-like vs healthy)
+- Real patients ka breath profile DIFFERENT ho sakta hai proxy se
+- **Next steps:** Bohot zyada data chahiye — real patients ke, hospitals se, blood test results ke saath validated
+- Tab bhi hum isse **direct diagnosis nahi bolenge** — sirf ek **early detection / screening indication** ke taur pe use karenge
+- Agar screening me HIGH risk aaye, tabhi patient ko proper medical test recommend karenge
+- **Ye ek continuous improvement journey hai** — din pe din better data, better sensors, aur better models se improve hota rahega
 
 ---
 
@@ -650,6 +681,8 @@ We train and compare **4 different ML algorithms** for each disease detector, th
 | Kidney | kidney_like_ammonia | baseline_healthy + physiological + diabetes + liver | **XGBoost** | 1.000 |
 | Confounder | external_confounders (smoke/perfume) | all other patterns | **Random Forest** | 1.000 |
 | Healthy | baseline_healthy + physiological_variation | all disease + confounder patterns | **LightGBM** | 0.987 |
+
+**⚠️ Important caveat:** These ROC-AUC scores are on **proxy data**, not real patient data. High scores mean our models can distinguish proxy patterns (acetone-like vs ammonia-like vs healthy breath) well. But real patient breath will have more subtle and complex patterns. Jab real patient data aayega, tab models ko retrain karna hoga aur performance change ho sakti hai. Ye results concept validation dikhate hain, final clinical accuracy nahi.
 
 **Training pipeline (`src/training/model_training.py`) automatically:**
 1. Trains all 4 algorithms
@@ -702,10 +735,12 @@ We train and compare **4 different ML algorithms** for each disease detector, th
 Our system uses **binary classification**, NOT similarity modeling.
 
 ### Binary Classification (What we use) ✅
-- Each disease model is a **binary classifier**: "Is this breath event diabetes-like?" → Yes (1) or No (0)
+- Each disease model is a **binary classifier**: "Does this breath event match the diabetes-like proxy pattern?" → Yes (1) or No (0)
 - Output is a **probability** between 0.0 and 1.0
-- If probability ≥ threshold → positive class (disease risk detected)
-- We have 5 separate binary classifiers (one for each: diabetes, liver, kidney, confounder, healthy)
+- If probability ≥ threshold → positive class (potential risk indicator detected)
+- We have 5 separate binary classifiers (one for each: diabetes-proxy, liver-proxy, kidney-proxy, confounder, healthy)
+
+**Note:** Abhi ye classifiers **proxy patterns** ko detect karte hain. Real disease detection ke liye in models ko real patient data pe retrain karna hoga.
 
 ### Similarity Modeling (What we do NOT use) ❌
 - ❌ Similarity modeling would compare a new breath sample against known "reference patterns" using distance metrics (cosine similarity, Euclidean distance, etc.)
@@ -777,6 +812,8 @@ Each model has an optimized threshold (trained using `min_recall` method ensurin
 - Healthy threshold: 0.938
 
 **Why this multi-stage approach:** Raw model probabilities can be poorly calibrated (e.g., always output 0.3-0.7). Pattern calibration adds VOC domain knowledge, and Platt scaling (sigmoid calibration) ensures probabilities are well-calibrated.
+
+**Important caveat:** Ye sab probabilities abhi proxy-trained models se aa rahi hain. Inka matlab hai ki breath pattern kitna "acetone-like" ya "ammonia-like" hai — NOT ki patient ko actually diabetes ya kidney disease hai. Real clinical meaning tabhi aayegi jab models real patient data pe retrained honge.
 
 ---
 
@@ -897,11 +934,13 @@ hyperparameter_tuning:
 ```
 Systematically searches hyperparameter space to find best configuration, evaluated on validation set (not training set).
 
-**Our actual results show healthy generalization:**
+**Our actual results show healthy generalization (on proxy data):**
 - Diabetes: Val AUC = 1.000, Test AUC = 1.000 (no overfitting)
 - Liver: Val AUC = 0.994, Test AUC = 0.981 (minimal gap)
 - Kidney: Val AUC = 1.000, Test AUC = 1.000
 - Healthy: Val AUC = 0.998, Test AUC = 0.987
+
+**Note:** High AUC on proxy data means the pipeline works well for differentiating proxy patterns. Real patient data ke saath performance different ho sakti hai — jab real data milega tab retrain aur revalidate karenge.
 
 ---
 
@@ -931,6 +970,8 @@ Validation happens at **3 levels:**
 
 **Actual test results (from `outputs/training_summary.csv`):**
 
+*⚠️ Note: These results are on proxy data, not actual clinical patient data.*
+
 | Model | Test ROC-AUC | Test F1 | Test Precision | Test Recall |
 |-------|-------------|---------|---------------|-------------|
 | Confounder | 1.000 | 0.800 | 1.000 | 0.667 |
@@ -939,7 +980,7 @@ Validation happens at **3 levels:**
 | Kidney | 1.000 | 0.615 | 1.000 | 0.444 |
 | Healthy | 0.987 | 0.765 | 1.000 | 0.619 |
 
-**Precision = 1.000** for all models means **zero false positives** (no healthy person wrongly flagged as diseased).
+**Precision = 1.000** for all models means **zero false positives on our proxy test set** (no healthy breath wrongly flagged as disease-like). These numbers validate the pipeline design, but real-world performance will only be known after clinical validation.
 
 ---
 
@@ -967,7 +1008,9 @@ We use **7 evaluation metrics** defined in `src/training/model_training.py :: ev
 **Why recall matters most in medical context:**
 - **False negative (FN)** = missing a real disease → DANGEROUS
 - **False positive (FP)** = flagging a healthy person → inconvenient but not harmful
-- Our threshold optimization method is `min_recall` with `min_recall: 0.8` → ensures we catch at least 80% of disease cases
+- Our threshold optimization method is `min_recall` with `min_recall: 0.8` → ensures we catch at least 80% of proxy-pattern cases
+
+**Honest note:** Ye metrics abhi proxy data pe hain. Real patient data pe ye numbers change honge. Humara focus hai ki pipeline correctly built ho — metrics real data ke saath improve honge over time.
 
 ---
 
@@ -1007,39 +1050,44 @@ The system adds contextual warnings:
 - "External confounder signature detected; disease risks remain independently evaluated."
 - "Low confidence for [disease] prediction"
 - Confounder detected → user advised to retry after 30 minutes
+- **"This is an early screening prototype. Results are based on proxy-trained models and should NOT be considered as medical diagnosis. Please consult a doctor for any health concerns."**
 
 ---
 
 ## Q27. Is your system performing diagnosis or risk indication? ✅
 
 **Answer:**
-**Our system performs RISK INDICATION (screening), NOT diagnosis.**
+**Our system performs EARLY RISK SCREENING only. It is NOT a diagnostic tool and we do NOT claim that it can diagnose any disease.**
 
-This is a **critical distinction**:
+This is the **most important point** of our project:
 
-| Aspect | Diagnosis | Risk Indication (Our System) |
+| Aspect | Medical Diagnosis | Our System (Early Screening) |
 |--------|----------|--------------------------|
-| Legal status | Requires medical license | Screening tool — no medical claim |
-| Output | "You have diabetes" | "Your breath shows MEDIUM metabolic risk indicators" |
-| Action | Treatment prescribed | "Consider consulting an endocrinologist" |
-| Accuracy required | >95% with clinical validation | Risk flag sufficient |
-| Regulatory | FDA/medical device approval | Research/screening prototype |
+| Legal status | Requires medical license, FDA approval | Research/student prototype — no medical claim |
+| Output | "You have diabetes" | "Your breath pattern shows indicators that MAY warrant a doctor visit" |
+| Action | Treatment prescribed | "Consider consulting a doctor for proper testing" |
+| Data source | Real patients, clinical trials | Proxy VOC patterns (acetone, ammonia, sulfur proxies) |
+| Accuracy | Clinically validated >95% | Proof-of-concept on proxy data — NOT clinically validated |
+| Regulatory | FDA/CE medical device approval | No regulatory claim — research prototype |
+
+**Humara honest stance:**
+- Abhi humara system **proxy patterns ko differentiate** karna seekha hai (acetone-like vs ammonia-like vs healthy breath)
+- Ye abhi us level pe nahi hai ki real me bata de ki kisi ko diabetes ya kidney ki bimari hai
+- Hum ye dawa nahi karte ki ye kisi bimari ko detect kar sakta hai
+- Ye sirf ek **early indication** deta hai — "aapke breath pattern me kuch unusual hai, doctor se mil lo"
+- **Real accuracy ke liye:** Bohot zyada real patient data chahiye, hospitals se, blood test ke saath validated
+- **Tab bhi** hum isse direct diagnosis nahi bolenge — sirf early screening recommendation
+- **Ye ek continuous journey hai** — data badhega, sensors improve honge, models retrain honge, accuracy badhegi
 
 **From our README:**
 > "Not a medical diagnostic device. Screening support only."
-
-**Why this matters:**
-- We use **proxy VOC patterns** (alcohol for acetone, garlic for sulfur), not actual patient data
-- Our sensors are consumer-grade, not medical-grade
-- Our ML models indicate RISK PROBABILITY, not a confirmed diagnosis
-- The system recommends consulting a doctor, never prescribes treatment
 
 **In the code, every recommendation uses careful language:**
 ```yaml
 medium: "Consider consulting an endocrinologist for diabetes screening."
 high: "We strongly recommend consulting an endocrinologist immediately."
 ```
-Never says "You have diabetes."
+Never says "You have diabetes." Always says "consult a doctor."
 
 ---
 
@@ -1073,10 +1121,12 @@ Never says "You have diabetes."
 - Not a black-box system
 
 ### 6. Honest About Limitations ✅
-- Uses proxy data, not clinical patient data
+- Uses proxy data, not clinical patient data — **clearly stated everywhere**
 - Models may not generalize to all populations
 - Environmental factors can affect readings
 - System explicitly warns about limitations
+- **Hum ye dawa nahi karte ki system kisi bimari ko detect karta hai** — sirf early screening indication deta hai
+- Hum jaante hain ki real deployment ke liye bohot kaam baaki hai (clinical data, validation, better sensors)
 
 📝 *Aapko apne hisaab se likhna chahiye: Koi specific ethical guidelines follow kiye ho to add karo.*
 
@@ -1432,11 +1482,16 @@ This is a key design decision: **Pattern-based classification is more robust tha
 
 **Another differentiator:** Our system is a **targeted screening tool** — used during a deliberate 2-minute test, not passive monitoring. This focused approach allows for higher sensitivity to specific disease markers.
 
+**Honest comparison:** Wearable devices (Apple Watch, Fitbit) are **commercially validated, FDA-cleared products** with years of clinical trials. Humara system abhi ek **early-stage research prototype** hai jo proxy data pe trained hai. Comparison sirf concept level pe hai — maturity level me bohot fark hai. Humara goal hai ki ek din ye bhi validated product ban sake.
+
 ---
 
 ## Q40. What are the limitations of your current prototype? ✅
 
 **Answer:**
+
+### ⚠️ MOST IMPORTANT Limitation
+**Humara system abhi proxy data pe trained hai, NOT on real patient data.** Ye sabse badi limitation hai. Alcohol se acetone-like pattern, garlic se sulfur-like pattern, ammonia compounds se ammonia-like pattern create kiya hai. Real patients ka breath profile zyada complex aur subtle hoga. Jab tak real clinical data nahi aata, tab tak ye system ek proof-of-concept hai — NOT a reliable screening tool.
 
 ### Hardware Limitations
 1. **SD card not working** — data transfer requires USB cable to laptop
@@ -1458,10 +1513,13 @@ This is a key design decision: **Pattern-based classification is more robust tha
 4. **No clinical validation** — Not verified against blood test results
 
 ### ML Limitations
-1. **Recall could be higher** — Kidney model recall = 44.4% on test set (misses some cases)
-2. **Overfitting risk with small data** — High validation AUC (1.000) may not generalize
-3. **No real-time model updates** — Models are static after training
-4. **Proxy-to-real generalization unknown** — Alcohol may not perfectly mimic diabetic acetone
+1. **Proxy data ≠ real patient data** — The biggest limitation; models trained on proxy substances may not generalize to actual disease breath
+2. **Small dataset** — Only 235 events — for reliable ML, thousands of samples needed
+3. **Recall could be higher** — Kidney model recall = 44.4% on test set (misses some cases)
+4. **Overfitting risk with small data** — High validation AUC (1.000) may not generalize to real-world data
+5. **No real-time model updates** — Models are static after training
+6. **Proxy-to-real generalization unknown** — Alcohol may not perfectly mimic diabetic acetone; garlic may not perfectly mimic liver sulfur compounds
+7. **Single-person data (likely)** — Dataset may lack demographic diversity
 
 ### Operational Limitations
 1. **Requires laptop** — Cannot run standalone (no on-device inference)
@@ -1496,10 +1554,14 @@ This is a key design decision: **Pattern-based classification is more robust tha
 5. **Longitudinal tracking** — Track a user's breath patterns over weeks/months
 
 ### ML Improvements
-1. **Deep learning exploration** — When dataset grows large enough, try 1D-CNN on raw time-series
-2. **Multi-task learning** — Single model for all diseases instead of separate binary classifiers
-3. **Transfer learning** — Pre-train on large VOC datasets, fine-tune on breath data
-4. **Improved kidney recall** — Currently 44.4%; need more kidney-proxy data
+1. **Retrain on real data** — Once clinical data is available, all models will be retrained from scratch
+2. **Deep learning exploration** — When dataset grows large enough (1000+), try 1D-CNN on raw time-series
+3. **Multi-task learning** — Single model for all diseases instead of separate binary classifiers
+4. **Transfer learning** — Pre-train on large VOC datasets, fine-tune on breath data
+5. **Improved kidney recall** — Currently 44.4% on proxy data; need more and better data
+6. **Better sensors** — Explore PID sensors or metal oxide arrays for higher gas selectivity
+
+**Humara approach:** Ye ek step-by-step improvement journey hai. Pehle pipeline sahi banana (done), phir data quality badhana, phir sensors improve karna, phir clinical validation — ek ek karke system ko us level tak le jaana jahan ye reliable early screening de sake.
 
 ---
 
@@ -1541,10 +1603,11 @@ Treatment by Doctor
 **Answer:**
 
 ### Phase 1 (Current) — Proof of Concept ✅
-- Working prototype with real sensor data
-- ML pipeline for diabetes, kidney, liver screening
+- Working hardware prototype with real sensor data capture
+- Complete ML pipeline (feature extraction → training → inference) built and tested
+- Trained on **proxy data** (acetone for diabetes, ammonia for kidney, garlic for liver)
 - Web dashboard for visualization
-- Open-source codebase
+- **Honest status:** Concept validated — pipeline works, but NOT ready for real screening yet
 
 ### Phase 2 (6-12 months) — Clinical Validation
 - Partner with hospital for patient data collection
@@ -1565,8 +1628,10 @@ Treatment by Doctor
 - Cloud dashboard for health analytics
 - FDA/medical device certification
 
-### Ultimate Vision
-> "Every Primary Health Center and village health worker in India has access to an AI-powered breath screening device that can detect early signs of diabetes, kidney, and liver disease in under 2 minutes — non-invasively, at zero recurring cost, without trained medical staff."
+### Ultimate Vision (Aspirational)
+> "Ek din aisa aaye jab har Primary Health Center aur village health worker ke paas ek affordable breath screening device ho jo early signs detect kar sake — non-invasively, at zero recurring cost, bina trained medical staff ke. Ye ek long journey hai, aur hum uska pehla step le chuke hain."
+
+**Hum jaante hain ki ye vision achieve karne me years lagenge** — bohot zyada data, better sensors, clinical trials, regulatory approval sab chahiye. Lekin har badi cheez chhoti shuruaat se hoti hai, aur humne wo shuruaat kar di hai.
 
 📝 *Aapko apne hisaab se likhna chahiye: Apna personal vision aur dream add karo — kya change dekhna chahte ho.*
 
@@ -1689,16 +1754,18 @@ In medical AI, a doctor/user needs to understand WHY the system flagged a risk. 
 ### If False Positive (Healthy person flagged as sick):
 - User consults doctor → blood test confirms healthy → minor inconvenience
 - **Impact:** Low — only loses time for a doctor visit
-- **Our precision = 1.000** means zero false positives in test data
+- **Our precision = 1.000 on proxy test data** — but this may change with real patient data
 
 ### If False Negative (Sick person missed):
 - User gets "LOW" risk → doesn't visit doctor → disease progresses
 - **Impact:** HIGH — this is dangerous
 - **Mitigation:** We recommend regular screening regardless of results
-- **Our recall** varies (44%–67%) — this is a known limitation
+- **Our recall** varies (44%–67% on proxy data) — this is a known limitation
+- **Isliye hum clearly bolte hain:** "Even if results show LOW risk, please consult a doctor for regular health checkups."
+- **Abhi ke liye** ye system ek additional screening indication hai, NOT the only method
 
 ### What We Recommend to Users
-"This is a screening tool. Even if results show LOW risk, please consult a doctor for regular health checkups. This device does NOT replace medical tests."
+"This is an early-stage screening prototype. It does NOT diagnose any disease. Even if results show LOW risk, please consult a doctor for regular health checkups. This device does NOT replace medical tests. Abhi ye system proxy data pe trained hai — real clinical validation abhi baaki hai."
 
 ---
 
@@ -1741,16 +1808,19 @@ In medical AI, a doctor/user needs to understand WHY the system flagged a risk. 
 
 **Answer:**
 
-### Immediate Impact (1-2 years)
-- **Awareness:** Demonstrates that AI-powered health screening is possible at low cost
+### Immediate Impact (Current)
+- **Awareness:** Demonstrates that AI-powered breath-based health screening is a viable concept at low cost
 - **Education:** Inspires students to build healthcare IoT solutions
 - **Research:** Open-source codebase enables academic research on breath analysis
+- **Proof of Concept:** Shows that affordable sensors + ML can differentiate breath VOC patterns
 
-### Medium-Term Impact (2-5 years)
-- **Early Detection:** If clinically validated, could catch diseases before symptoms appear
+### Medium-Term Impact (If clinically validated, 2-5 years)
+- **Early Detection:** With real patient data, could potentially catch diseases before symptoms appear
 - **Cost Reduction:** ₹2,000 one-time device vs. ₹1,000+ recurring blood tests
-- **Rural Healthcare:** Enable screening in areas without lab infrastructure
+- **Rural Healthcare:** Enable initial screening in areas without lab infrastructure
 - **Reduced Burden:** Fewer unnecessary hospital visits (screen first, visit if needed)
+
+**Honest note:** Ye medium/long-term impact tabhi possible hai jab real patient data se validate ho. Abhi ye ek promising concept hai, proven solution nahi.
 
 ### Long-Term Impact (5-10 years)
 - **Population Health:** Large-scale screening can identify disease hotspots
@@ -1799,10 +1869,12 @@ In medical AI, a doctor/user needs to understand WHY the system flagged a risk. 
 
 **Answer:**
 
-### 1. Real Problem, Real Solution
+### 1. Real Problem, Honest Approach
 - Not a toy project or tutorial clone
-- Addresses an actual healthcare gap in India (77M undiagnosed diabetics)
-- Working prototype with real sensor data
+- Addresses an actual healthcare gap in India (77M+ undiagnosed diabetics)
+- Working hardware prototype with real sensor data
+- **Honest about limitations** — we clearly state this is proxy-data based, not clinically validated
+- **No false claims** — we say "early screening indication" not "disease diagnosis"
 
 ### 2. End-to-End Implementation
 - **Hardware:** Custom ESP32 sensor system with 3 gas sensors, ADC, OLED, fan
@@ -1833,10 +1905,12 @@ In medical AI, a doctor/user needs to understand WHY the system flagged a risk. 
 - Can be operated by non-medical personnel (ASHA workers)
 - Aims for preventive medicine, not just reactive treatment
 
-### 6. Not Just Theory — Working Results
-- 5 trained models with ROC-AUC ≥ 0.98
+### 6. Not Just Theory — Working Prototype with Clear Roadmap
+- 5 trained models with ROC-AUC ≥ 0.98 (on proxy data — validates pipeline design)
 - Real-time dashboard with live sensor data
 - Actual breath session results with per-event analysis
+- **Clear improvement roadmap:** proxy data → clinical data → validation → better sensors → deployment
+- **Ye ek journey hai** — pehla step (concept validation) complete ho chuka hai, aage aur behtar hoga
 - Demo video available
 
 📝 *Aapko apne hisaab se likhna chahiye: Apni team ka unique background, motivation, aur koi competition/award mention karo.*
@@ -1915,6 +1989,8 @@ Dashboard Display (React.js with charts + recommendations)
 3. **Independent probabilities:** A patient could have BOTH diabetes AND kidney disease — multi-class forces single-label
 4. **Easier debugging:** If kidney model underperforms, fix just that model
 5. **Modular expansion:** Adding a new disease (e.g., lung) = just add a new binary model, no retraining of existing models
+
+**Note:** Abhi ye models proxy patterns (acetone-like, ammonia-like, sulfur-like) ko classify karte hain. Jab real patient data aayega, same architecture use hoga but models retrain honge.
 
 ---
 
@@ -2151,6 +2227,20 @@ overall_score = 100 × (1.0 - raw_score)
 *End of Question Bank*
 
 **Total: 60 questions answered (50 original + 10 additional)**
+
+---
+
+## 🔴 CRITICAL NOTE FOR JURY INTERACTION
+
+**Agar judge puche: "Kya ye system actually diabetes detect kar sakta hai?"**
+
+**Honest answer:** "Abhi nahi. Abhi humne proxy substances (alcohol for acetone, ammonia compounds, garlic for sulfur) use karke model train kiya hai — isliye ye system abhi real me kisi bimari ko detect nahi kar sakta. Ye ek proof-of-concept hai jo dikhata hai ki affordable gas sensors + ML pipeline se breath VOC pattern analysis karna POSSIBLE hai. Real disease detection ke liye humein hospital se real patient data chahiye — patients ka breath + unke blood test results paired together. Tab hum models retrain karenge aur validate karenge. Tab bhi ye ek early screening tool hoga, NOT a diagnostic device — sirf ek indication dega ki 'aapko doctor se milna chahiye.' Ye ek continuous improvement journey hai."
+
+**Agar judge puche: "Toh abhi ye kya kaam karta hai?"**
+
+**Honest answer:** "Abhi ye system different breath VOC patterns ko successfully differentiate kar sakta hai — jaise acetone-like pattern vs ammonia-like pattern vs normal healthy breath. Isse pata chalta hai ki humara sensor setup, signal processing, feature extraction, aur ML pipeline sab sahi kaam kar raha hai. Ye foundation hai — iske upar ab real patient data layer karke actual screening capability build karni hai."
+
+---
 
 📝 **Aapko ye sections apne hisaab se fill karna chahiye:**
 - Q1: Personal motivation / story
