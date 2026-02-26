@@ -1,7 +1,7 @@
 # AI BreathSense — Jury & Evaluation Question Bank (Complete Answers)
 
 > ## ⚠️ IMPORTANT DISCLAIMER (Read First)
-> **Humara system abhi ek early-stage proof-of-concept prototype hai.** Ye proxy data (acetone ke liye alcohol, ammonia ke liye ammonia compounds, sulfur ke liye garlic/onion) pe trained hai — NOT on real patient clinical data. Hum ye dawa NAHI karte ki ye system abhi kisi bimari ko detect ya diagnose kar sakta hai. Ye sirf ek **early screening indication** concept hai jo dikhata hai ki affordable sensors + ML se breath pattern analysis POSSIBLE hai. Real deployment ke liye bohot kaam baaki hai — real patient data, clinical validation, better sensors, regulatory approval. **Ye ek continuous improvement journey hai — abhi Phase 1 (concept validation) complete hua hai.**
+> **Humara system abhi ek early-stage proof-of-concept prototype hai.** Ye proxy data (acetone for diabetes, ammonia compounds for kidney, garlic/onion for liver) pe trained hai — NOT on real patient clinical data. Hum ye dawa NAHI karte ki ye system abhi kisi bimari ko detect ya diagnose kar sakta hai. Ye sirf ek **early screening indication** concept hai jo dikhata hai ki affordable sensors + ML se breath pattern analysis POSSIBLE hai. Real deployment ke liye bohot kaam baaki hai — real patient data, clinical validation, better sensors, regulatory approval. **Ye ek continuous improvement journey hai — abhi Phase 1 (concept validation) complete hua hai.**
 
 > **Legend:**
 > - ✅ = Fully implemented in our project (answer based on actual code/data)
@@ -20,7 +20,7 @@ Early disease detection (diabetes, kidney, liver disorders) currently depends on
 
 **Our system is an early-stage attempt to solve this** by building a **portable, non-invasive, low-cost breath-based early screening prototype** that explores whether VOC (Volatile Organic Compound) patterns in human breath can indicate potential risk of diseases like diabetes, kidney, and liver disorders — using affordable gas sensors + AI/ML models.
 
-**Important clarification:** Abhi hamare project me hum real patient data use nahi kar rahe. Humne **proxy VOCs** use kiye hain — acetone-like pattern ke liye alcohol (diabetes proxy), ammonia ke liye ammonia-like compounds (kidney proxy), aur sulfur ke liye garlic/onion (liver proxy). Ye concept ko prove karne ke liye hai ki sensor + ML pipeline kaam karta hai. **Real clinical accuracy ke liye humein bohot zyada data chahiye — actual patients ka, hospitals se, validated blood test results ke saath.** Ye ek continuous improvement journey hai — abhi Phase 1 (proof of concept) hai.
+**Important clarification:** Abhi hamare project me hum real patient data use nahi kar rahe. Humne **proxy VOCs** use kiye hain — acetone (diabetes proxy), ammonia-like compounds (kidney proxy), aur garlic/onion for sulfur (liver proxy). Ye concept ko prove karne ke liye hai ki sensor + ML pipeline kaam karta hai. **Real clinical accuracy ke liye humein bohot zyada data chahiye — actual patients ka, hospitals se, validated blood test results ke saath.** Ye ek continuous improvement journey hai — abhi Phase 1 (proof of concept) hai.
 
 **Why this approach:** Medical research shows that the human body produces specific VOCs when metabolic processes are disrupted — e.g., elevated acetone in diabetic ketoacidosis, ammonia in kidney dysfunction. Our device attempts to capture these gas signature patterns and uses trained ML models to flag potential risk — NOT to diagnose. It's an **early disease screening system** that says "aapko doctor se milna chahiye" not "aapko ye bimari hai."
 
@@ -50,7 +50,7 @@ We chose breath analysis because:
 
 **Why this is practical:** A person can simply breathe onto the device for 8 seconds, wait for recovery, and get early risk indication — no needles, no labs, no waiting.
 
-**Honest caveat:** Abhi hamare system me real patient data nahi hai. Humne proxy substances use kiye hain (alcohol for acetone, garlic for sulfur, ammonia compounds for ammonia) to train the models. Ye approach **concept validation** ke liye hai. Real-world deployment ke liye clinical data collection aur validation zaruri hoga — aur hum uss direction me kaam karte rahenge.
+**Honest caveat:** Abhi hamare system me real patient data nahi hai. Humne proxy substances use kiye hain (acetone for diabetes, garlic for sulfur, ammonia compounds for kidney) to train the models. Ye approach **concept validation** ke liye hai. Real-world deployment ke liye clinical data collection aur validation zaruri hoga — aur hum uss direction me kaam karte rahenge.
 
 ---
 
@@ -150,7 +150,7 @@ Both are **semiconductor-based gas sensors** with an internal heater, but they u
 | **Detection range** | 0.04–4 mg/L alcohol | 10–300 ppm NH₃ |
 
 **How they work together in our system:**
-- When someone breathes **acetone-like proxy breath (alcohol-based, simulating diabetic pattern)**, MQ-3 shows a **larger delta** (more acetone) → `mq3_delta` is high → `mq3_mq135_ratio` goes UP
+- When someone breathes **acetone proxy breath (simulating diabetic pattern)**, MQ-3 shows a **larger delta** (more acetone) → `mq3_delta` is high → `mq3_mq135_ratio` goes UP
 - When someone breathes **ammonia-like proxy breath (simulating kidney pattern)**, MQ-135 shows a **larger delta** (more ammonia) → `mq135_delta` is high → `mq3_mq135_ratio` goes DOWN
 - This **differential response** is captured by the cross-sensor feature `mq3_mq135_ratio` = `mq3_peak / mq135_peak`
 
@@ -577,7 +577,7 @@ Our dataset is **REAL sensor data**, NOT simulated. Every CSV file was captured 
 |---------|--------------|---------|-------|------------|
 | `baseline_healthy` | Calm morning breath, normal resting state | 6 sessions | healthy | Actual healthy baseline |
 | `physiological_variation` | Fasting, post-meal, post-exercise, post-brushing, post-mint | 15 sessions | healthy | Normal daily variations |
-| `diabetes_like_acetone` | Breath after alcohol consumption | 3+ sessions | diabetes_proxy | Alcohol metabolizes to acetone, simulating diabetic ketoacidosis breath |
+| `diabetes_like_acetone` | Breath with acetone exposure | 3+ sessions | diabetes_proxy | Acetone is the actual breath biomarker for diabetic ketoacidosis |
 | `liver_like_sulfur` | Breath after garlic/onion consumption | 6 sessions | liver_proxy | Garlic produces allyl methyl sulfide, similar to dimethyl sulfide from liver dysfunction |
 | `kidney_like_ammonia` | Ammonia-like VOC patterns | 3+ sessions | kidney_proxy | Ammonia compounds simulate uremic breath |
 | `external_confounders` | Breath with smoke/perfume exposure | 6 sessions | confounder | External interference patterns |
@@ -588,7 +588,7 @@ Our dataset is **REAL sensor data**, NOT simulated. Every CSV file was captured 
 - Humara abhi clinical access nahi hai actual diabetes/kidney/liver patients tak
 - Hospital se patient data lena IRB (ethical) approval maangta hai jo ek student/early-stage project ke liye time-consuming hai
 - Isliye humne **medically documented VOC proxies** use kiye hain:
-  - **Alcohol → acetone proxy for diabetes** (alcohol metabolizes to acetone via acetaldehyde → acetate → acetone pathway, mimicking diabetic ketoacidosis breath)
+  - **Acetone → diabetes proxy** (acetone is the actual breath biomarker in diabetic ketoacidosis — we used it directly)
   - **Garlic/Onion → sulfur proxy for liver** (allyl methyl sulfide in garlic mimics dimethyl sulfide from liver dysfunction)
   - **Ammonia-like compounds → ammonia proxy for kidney** (mimics uremic breath)
 
@@ -616,7 +616,7 @@ We ensure reliability through multiple mechanisms:
 
 ### 1. Proxy-Based VOC Validation ✅
 Our proxies are based on established medical literature:
-- Alcohol → acetone is scientifically verified (same metabolic pathway as diabetic ketoacidosis)
+- Acetone is scientifically the actual breath biomarker for diabetic ketoacidosis
 - Garlic → allyl methyl sulfide mimics liver disease dimethyl sulfide
 - These are the same proxies used by research labs developing e-nose systems
 
@@ -1491,7 +1491,7 @@ This is a key design decision: **Pattern-based classification is more robust tha
 **Answer:**
 
 ### ⚠️ MOST IMPORTANT Limitation
-**Humara system abhi proxy data pe trained hai, NOT on real patient data.** Ye sabse badi limitation hai. Alcohol se acetone-like pattern, garlic se sulfur-like pattern, ammonia compounds se ammonia-like pattern create kiya hai. Real patients ka breath profile zyada complex aur subtle hoga. Jab tak real clinical data nahi aata, tab tak ye system ek proof-of-concept hai — NOT a reliable screening tool.
+**Humara system abhi proxy data pe trained hai, NOT on real patient data.** Ye sabse badi limitation hai. Acetone se diabetes-like pattern, garlic se sulfur-like pattern, ammonia compounds se ammonia-like pattern create kiya hai. Real patients ka breath profile zyada complex aur subtle hoga. Jab tak real clinical data nahi aata, tab tak ye system ek proof-of-concept hai — NOT a reliable screening tool.
 
 ### Hardware Limitations
 1. **SD card not working** — data transfer requires USB cable to laptop
@@ -1518,7 +1518,7 @@ This is a key design decision: **Pattern-based classification is more robust tha
 3. **Recall could be higher** — Kidney model recall = 44.4% on test set (misses some cases)
 4. **Overfitting risk with small data** — High validation AUC (1.000) may not generalize to real-world data
 5. **No real-time model updates** — Models are static after training
-6. **Proxy-to-real generalization unknown** — Alcohol may not perfectly mimic diabetic acetone; garlic may not perfectly mimic liver sulfur compounds
+6. **Proxy-to-real generalization unknown** — Lab acetone may not perfectly mimic real diabetic breath acetone levels; garlic may not perfectly mimic liver sulfur compounds
 7. **Single-person data (likely)** — Dataset may lack demographic diversity
 
 ### Operational Limitations
@@ -2234,7 +2234,7 @@ overall_score = 100 × (1.0 - raw_score)
 
 **Agar judge puche: "Kya ye system actually diabetes detect kar sakta hai?"**
 
-**Honest answer:** "Abhi nahi. Abhi humne proxy substances (alcohol for acetone, ammonia compounds, garlic for sulfur) use karke model train kiya hai — isliye ye system abhi real me kisi bimari ko detect nahi kar sakta. Ye ek proof-of-concept hai jo dikhata hai ki affordable gas sensors + ML pipeline se breath VOC pattern analysis karna POSSIBLE hai. Real disease detection ke liye humein hospital se real patient data chahiye — patients ka breath + unke blood test results paired together. Tab hum models retrain karenge aur validate karenge. Tab bhi ye ek early screening tool hoga, NOT a diagnostic device — sirf ek indication dega ki 'aapko doctor se milna chahiye.' Ye ek continuous improvement journey hai."
+**Honest answer:** "Abhi nahi. Abhi humne proxy substances (acetone for diabetes, ammonia compounds for kidney, garlic for liver) use karke model train kiya hai — isliye ye system abhi real me kisi bimari ko detect nahi kar sakta. Ye ek proof-of-concept hai jo dikhata hai ki affordable gas sensors + ML pipeline se breath VOC pattern analysis karna POSSIBLE hai. Real disease detection ke liye humein hospital se real patient data chahiye — patients ka breath + unke blood test results paired together. Tab hum models retrain karenge aur validate karenge. Tab bhi ye ek early screening tool hoga, NOT a diagnostic device — sirf ek indication dega ki 'aapko doctor se milna chahiye.' Ye ek continuous improvement journey hai."
 
 **Agar judge puche: "Toh abhi ye kya kaam karta hai?"**
 
