@@ -1022,3 +1022,73 @@ Agar bahut short me answer dena ho to yeh bol sakte ho:
 
 - Main change simple shuffle nahi tha.
 - Real improvement session-aware grouped training aur fair evaluation tha.
+
+## Short Clear Answers: Library, Framework, YAML
+
+### 1. Main library kaunsi hai?
+
+- Is project ki main machine learning library `scikit-learn` hai, kyunki preprocessing, splitting, cross-validation, calibration, metrics, aur overall training flow ka core yahi handle karta hai.
+
+### 2. Aur kaunsi important ML libraries use hui hain?
+
+- `XGBoost` aur `LightGBM` additional ML libraries hain. Inhe candidate algorithms ke roop me use kiya gaya, jabki `pandas` aur `numpy` data handling aur feature processing ke liye use hue.
+
+### 3. Main framework kaunsa hai?
+
+- Backend side par main framework `Flask` hai. Yeh API endpoints, frontend communication, session flow, aur live system integration ko handle karne ke liye use ho raha hai.
+
+### 4. Flask exactly kahan use ho raha hai?
+
+- `breath-analyzer-app/backend/server.py` me Flask use ho raha hai. Yahi backend start karta hai, requests handle karta hai, aur frontend ko results aur session updates bhejta hai.
+
+### 5. `scikit-learn` kahan use ho raha hai?
+
+- `src/training/model_training.py` me scikit-learn use ho raha hai. Yahin preprocessing, train/test split, grouped cross-validation, metrics calculation, aur probability calibration perform hoti hai.
+
+### 6. `XGBoost` kahan use ho raha hai?
+
+- `XGBoost` selected disease models me use hua hai, especially diabetes aur kidney jaise detectors me. Iska config `configs/model_config.yaml` me defined hai.
+
+### 7. `pandas` aur `numpy` ka use kya hai?
+
+- `pandas` CSV aur feature tables handle karta hai, jabki `numpy` arrays, numeric operations, aur model input/output processing ke liye use hota hai.
+
+### 8. `joblib` ka use kya hai?
+
+- `joblib` trained model, scaler, threshold, aur related artifacts ko save aur load karne ke liye use hota hai, taaki training aur inference consistent rahen.
+
+### 9. YAML kya hota hai?
+
+- YAML ek simple configuration file format hai jisme settings readable form me likhi jaati hain. Isse project configuration code ke bahar aur clean form me rakhi ja sakti hai.
+
+### 10. Hum YAML kyu use kar rahe hain?
+
+- Hum YAML isliye use kar rahe hain taaki split ratios, model settings, paths, thresholds, aur inference rules bina code change kiye update kiye ja saken.
+
+### 11. Is project me YAML files kaun si hain?
+
+- Main YAML files `data_config.yaml`, `model_config.yaml`, aur `inference_config.yaml` hain. Inme dataset rules, training settings, aur inference behavior define kiya gaya hai.
+
+### 12. `data_config.yaml` ka use kya hai?
+
+- `data_config.yaml` dataset paths, pattern folders, labels, train/validation/test split, aur grouped session splitting jaise data-related rules define karne ke liye use hoti hai.
+
+### 13. `model_config.yaml` ka use kya hai?
+
+- `model_config.yaml` algorithms, hyperparameters, thresholding method, calibration, cross-validation, tuning, aur training-related machine learning settings define karne ke liye use hoti hai.
+
+### 14. `inference_config.yaml` ka use kya hai?
+
+- `inference_config.yaml` inference ke liye model paths, scaler paths, threshold paths, risk levels, recommendations, aur runtime decision rules define karti hai.
+
+### 15. YAML load kaise hoti hai?
+
+- YAML files ko Python me `PyYAML` library se load kiya jata hai, usually `yaml.safe_load()` ke through, taaki config safely dictionaries me convert ho jaye.
+
+### 16. YAML ka fayda kya hai?
+
+- YAML ka sabse bada fayda ye hai ki project flexible aur maintainable ban jata hai. Settings badalne ke liye baar-baar Python code edit nahi karna padta.
+
+### 17. Agar judge puche code aur YAML me difference kya hai?
+
+- Code logic batata hai kaam kaise hoga, jabki YAML batata hai settings kya hongi. Matlab behavior code me hai, aur configurable values YAML me hain.
